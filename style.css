@@ -172,6 +172,25 @@ body::before {
   color: var(--black) !important;
 }
 
+.nav-ig {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  color: var(--green) !important;
+  border: 1px solid var(--green);
+  padding: 5px 9px !important;
+  border-radius: 2px;
+  transition: background 0.2s !important;
+}
+
+.nav-ig:hover {
+  background: var(--green);
+  color: var(--black) !important;
+}
+
+.ig-icon { display: inline-block; vertical-align: middle; }
+.btn-ig, .footer-ig { display: inline-flex; align-items: center; gap: 8px; }
+
 .nav-toggle {
   display: none;
   flex-direction: column;
@@ -683,7 +702,7 @@ body::before {
     padding: 14px 24px;
   }
 
-  .nav-yt { margin: 8px auto; width: fit-content; }
+  .nav-yt, .nav-ig { margin: 8px auto; width: fit-content; }
 
   .about-grid {
     grid-template-columns: 1fr;
