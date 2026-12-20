@@ -544,7 +544,10 @@ function viewGig(gigId) {
     </div>
     ${gig.notes ? `<div class="gig-notes">${escHtml(gig.notes)}</div>` : ''}
     <div class="gig-actions screen-only">
-      <button class="btn-secondary-sm" onclick="app.printGig('${escHtml(id)}')">🖨 Print optreden</button>
+      <button class="btn-secondary-sm" onclick="app.printGig('${escHtml(id)}', false)">🖨 Print setlist</button>
+      <button class="btn-secondary-sm" onclick="app.printGig('${escHtml(id)}', true)">🖨 Print setlist + nummers</button>
+      ${(gig.sets || []).some(s => s.songs.some(it => it.note))
+        ? `<label class="print-opt"><input type="checkbox" id="print-notes" checked> Notities meenemen</label>` : ''}
     </div>
   </div>
   <div class="setlist">${setsHtml}</div>`;
@@ -796,12 +799,11 @@ window.app = {
     window.location.hash = `song/${slug}?t=${semitones}`;
   },
 
-  printGig(gigId) {
+  printGig(gigId, withSongs = true) {
     const datePart = gigId.slice(0, 10);
     const gig = appData.gigs.find(g => g.date === datePart && slugify(g.name) === gigId.slice(11));
     if (!gig) return;
-    const hasNotes = (gig.sets || []).some(set => set.songs.some(it => it.note));
-    const withNotes = hasNotes && confirm('Repetitienotities meenemen op de afdruk?\n\nOK = met notities, Annuleren = zonder notities');
+    const withNotes = !!document.getElementById('print-notes')?.checked;
     let html = `<div class="pg-title">${escHtml(gig.name)}</div>`;
     html += `<div class="pg-meta">${formatDate(gig.date)} · ${escHtml(gig.venue)}</div>`;
     if (gig.notes) html += `<div class="pg-notes">${escHtml(gig.notes)}</div>`;
@@ -826,7 +828,7 @@ window.app = {
       if (si < gig.sets.length - 1) html += `<div class="pg-pause">— PAUZE —</div>`;
     });
     html += `<div class="pg-total">Totale speeltijd: ${formatDuration(totalSecs)}</div>`;
-    (gig.sets || []).forEach(set => {
+    (withSongs ? gig.sets || [] : []).forEach(set => {
       set.songs.forEach(item => {
         const cho = appData.songs[item.song];
         if (!cho) return;

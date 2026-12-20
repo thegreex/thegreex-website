@@ -593,6 +593,7 @@ img { max-width: 100%; display: block; }
   transition: background 0.15s;
 }
 .setlist-row:hover { background: var(--dark3); }
+.print-opt { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-size: 0.85rem; color: var(--grey); cursor: pointer; }
 .set-note { grid-column: 2 / -1; font-size: 0.8rem; color: var(--green); font-style: italic; margin-top: -4px; }
 
 .set-num    { color: #555; font-size: 0.8rem; text-align: right; }
