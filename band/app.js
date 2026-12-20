@@ -521,6 +521,7 @@ function viewGig(gigId) {
         <span class="set-artist">${escHtml(meta.artist || '')}</span>
         <span class="set-key"><span class="key-badge">${escHtml(displayKey)}</span></span>
         <span class="set-dur">${formatDuration(secs)}</span>
+        ${item.note ? `<div class="set-note">${escHtml(item.note)}</div>` : ''}
       </div>`;
     }).join('');
     const pause = si < gig.sets.length - 1 ? '<div class="set-pause">— PAUZE —</div>' : '';
@@ -747,7 +748,7 @@ function songPickerOptions() {
     .join('');
 }
 
-function songRowHtml(slug, keyOverride) {
+function songRowHtml(slug, keyOverride, note = '') {
   const cho  = appData.songs[slug] || '';
   const meta = parseDirectives(cho);
   const defaultKey = meta.key || '';
@@ -765,11 +766,12 @@ function songRowHtml(slug, keyOverride) {
     </span>
     <span class="ssrow-dur">${escHtml(dur)}</span>
     <button class="btn-remove-song" onclick="this.closest('.set-song-row').remove()" title="Verwijder">×</button>
+    <input type="text" class="song-note-input" value="${escHtml(note)}" placeholder="Repetitienotitie (bijv. intro 2x spelen)">
   </div>`;
 }
 
 function setBlockHtml(i, set) {
-  const songRows = (set?.songs || []).map(s => songRowHtml(s.song, s.key || '')).join('');
+  const songRows = (set?.songs || []).map(s => songRowHtml(s.song, s.key || '', s.note || '')).join('');
   return `<div class="set-editor-block">
     <div class="set-editor-head">
       <label class="slug-label">Set naam</label>
@@ -798,6 +800,8 @@ window.app = {
     const datePart = gigId.slice(0, 10);
     const gig = appData.gigs.find(g => g.date === datePart && slugify(g.name) === gigId.slice(11));
     if (!gig) return;
+    const hasNotes = (gig.sets || []).some(set => set.songs.some(it => it.note));
+    const withNotes = hasNotes && confirm('Repetitienotities meenemen op de afdruk?\n\nOK = met notities, Annuleren = zonder notities');
     let html = `<div class="pg-title">${escHtml(gig.name)}</div>`;
     html += `<div class="pg-meta">${formatDate(gig.date)} · ${escHtml(gig.venue)}</div>`;
     if (gig.notes) html += `<div class="pg-notes">${escHtml(gig.notes)}</div>`;
@@ -816,6 +820,7 @@ window.app = {
           <span class="pg-stitle">${escHtml(meta.title || item.song)}</span>
           <span class="pg-key">${escHtml(displayKey)}</span>
           <span class="pg-dur">${formatDuration(secs)}</span>
+          ${withNotes && item.note ? `<div class="pg-note">${escHtml(item.note)}</div>` : ''}
         </div>`;
       });
       if (si < gig.sets.length - 1) html += `<div class="pg-pause">— PAUZE —</div>`;
@@ -1047,7 +1052,11 @@ function readGigForm() {
       const slug = row.dataset.slug;
       const defaultKey = row.dataset.defaultKey;
       const keyOverride = row.querySelector('.key-override-input')?.value.trim() || '';
-      return keyOverride && keyOverride !== defaultKey ? { song: slug, key: keyOverride } : { song: slug };
+      const note = row.querySelector('.song-note-input')?.value.trim() || '';
+      const entry = { song: slug };
+      if (keyOverride && keyOverride !== defaultKey) entry.key = keyOverride;
+      if (note) entry.note = note;
+      return entry;
     });
     sets.push({ name: setName, songs });
   });

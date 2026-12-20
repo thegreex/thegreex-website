@@ -593,6 +593,7 @@ img { max-width: 100%; display: block; }
   transition: background 0.15s;
 }
 .setlist-row:hover { background: var(--dark3); }
+.set-note { grid-column: 2 / -1; font-size: 0.8rem; color: var(--green); font-style: italic; margin-top: -4px; }
 
 .set-num    { color: #555; font-size: 0.8rem; text-align: right; }
 .set-title  { font-family: var(--font-heading); font-size: 0.95rem; letter-spacing: 0.03em; color: var(--cream); transition: color 0.2s; }
@@ -937,6 +938,18 @@ input[type="date"].field-input { color-scheme: dark; }
   font-size: 0.88rem;
 }
 
+.song-note-input {
+  grid-column: 2 / -1;
+  padding: 4px 8px;
+  background: var(--dark2);
+  border: 1px solid #333;
+  color: var(--cream);
+  font-size: 0.8rem;
+  outline: none;
+}
+.song-note-input:focus { border-color: var(--green); }
+.song-note-input::placeholder { color: #555; }
+
 .ssrow-move { display: flex; flex-direction: column; gap: 1px; }
 
 .btn-move {
@@ -1208,9 +1221,10 @@ input[type="date"].field-input { color-scheme: dark; }
     margin-top: 8pt; margin-bottom: 1pt; padding-bottom: 2pt; border-bottom: 1.5pt solid #000;
   }
   .pg-row {
-    display: flex; gap: 8pt; align-items: baseline;
+    display: flex; flex-wrap: wrap; gap: 0 8pt; align-items: baseline;
     padding: 3.5pt 0; border-bottom: 0.5pt solid #ddd; break-inside: avoid;
   }
+  .pg-note { flex-basis: 100%; padding-left: calc(1.5em + 8pt); font-size: 10pt; font-style: italic; color: #333; }
   .pg-num    { width: 1.5em; font-weight: 700; font-size: 15pt; flex-shrink: 0; color: #aaa; }
   .pg-stitle { flex: 1; font-size: 15pt; font-weight: 600; line-height: 1.15; }
   .pg-key    { width: 3em; font-size: 15pt; font-weight: 700; text-align: center; font-family: monospace; }
