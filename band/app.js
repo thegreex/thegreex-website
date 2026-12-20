@@ -224,6 +224,20 @@ async function reEncrypt(key) {
   };
 }
 
+// GitHub Pages loopt na een publicatie een tijd achter; de API geeft direct de nieuwste versie.
+async function fetchLatestEnvelope() {
+  try {
+    const r = await fetch(
+      'https://api.github.com/repos/thegreex/thegreex-website/contents/band/data.enc.json?ref=main&t=' + Date.now(),
+      { headers: { 'Accept': 'application/vnd.github.raw' }, cache: 'no-store' }
+    );
+    if (r.ok) return await r.json();
+  } catch { /* terugval op de site zelf */ }
+  const r = await fetch('data.enc.json?v=' + Date.now());
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
 async function pushToGitHub(token, envelope) {
   const url = 'https://api.github.com/repos/thegreex/thegreex-website/contents/band/data.enc.json';
   const headers = {
@@ -1120,9 +1134,7 @@ async function boot() {
 
   let envelope;
   try {
-    const r = await fetch('data.enc.json?v=' + Date.now());
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    envelope = await r.json();
+    envelope = await fetchLatestEnvelope();
   } catch (e) {
     loginScreen.hidden = false;
     errorEl.textContent = `Kon data.enc.json niet laden (${e.message}). Run eerst: npm run build`;
