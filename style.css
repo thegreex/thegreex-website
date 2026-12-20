@@ -416,6 +416,7 @@ body::before {
 }
 
 .news-item {
+  scroll-margin-top: 90px;
   background: var(--dark2);
   border-left: 3px solid var(--green);
   overflow: hidden;

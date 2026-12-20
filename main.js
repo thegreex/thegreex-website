@@ -4,7 +4,22 @@ function toggleNews(summaryEl) {
   const isOpen = item.classList.contains('open');
   document.querySelectorAll('.news-item.open').forEach(el => el.classList.remove('open'));
   if (!isOpen) item.classList.add('open');
+  if (item.id) {
+    history.replaceState(null, '', isOpen ? '#nieuws' : '#' + item.id);
+  }
 }
+
+// deeplink naar een nieuwsartikel: open en scroll naar het artikel uit de URL-hash
+function openNewsFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const item = id.startsWith('nieuws-') && document.getElementById(id);
+  if (!item || !item.classList.contains('news-item')) return;
+  document.querySelectorAll('.news-item.open').forEach(el => el.classList.remove('open'));
+  item.classList.add('open');
+  item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+window.addEventListener('hashchange', openNewsFromHash);
+window.addEventListener('load', openNewsFromHash);
 
 // sticky nav
 const header = document.getElementById('header');
